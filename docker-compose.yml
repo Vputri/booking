@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  booking-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booking-system
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+    volumes:
+      # Mount untuk data persistence (optional)
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - booking-network
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: booking-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - booking-app
+    restart: unless-stopped
+    networks:
+      - booking-network
+
+networks:
+  booking-network:
+    driver: bridge
+
+volumes:
+  booking-data:
+    driver: local

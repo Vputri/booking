@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  booking-app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: booking-system-dev
+    ports:
+      - "3000:3000"
+      - "24678:24678" # HMR port
+    environment:
+      - NODE_ENV=development
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.nuxt
+    restart: unless-stopped
+    networks:
+      - booking-network-dev
+    command: npm run dev
+
+networks:
+  booking-network-dev:
+    driver: bridge
